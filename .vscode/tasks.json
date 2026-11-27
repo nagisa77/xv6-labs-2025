@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [{
+    "label": "xv6: 刷新 clangd 编译配置",
+    "type": "process",
+    "command": "python3",
+    "args": ["${workspaceFolder}/.vscode/refresh_compile_commands.py"],
+    "options": {"cwd": "${workspaceFolder}"},
+    "problemMatcher": []
+  }]
+}

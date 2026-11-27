@@ -1,0 +1,30 @@
+# Bare-metal xv6 sources; mkfs remains a native host program.
+If:
+  PathMatch: (kernel|user)/.*
+CompileFlags:
+  Add: [--target=riscv64-unknown-elf, -ffreestanding, -fno-builtin]
+  # Keep warnings visible, without treating Clang-only warnings as build errors.
+  Remove: [-Werror]
+---
+# xv6 headers intentionally rely on the including C file's include order.
+# Supply prerequisites only when a header itself is opened as the main file.
+If:
+  PathMatch: (kernel|user)/.*\.h
+  PathExclude: kernel/(types|param)\.h
+CompileFlags:
+  Add: [-include, kernel/types.h, -include, kernel/param.h]
+---
+If:
+  PathMatch: kernel/(defs|proc)\.h
+CompileFlags:
+  Add: [-include, kernel/riscv.h]
+---
+If:
+  PathMatch: kernel/(proc|sleeplock|file|buf)\.h
+CompileFlags:
+  Add: [-include, kernel/spinlock.h]
+---
+If:
+  PathMatch: kernel/(file|buf)\.h
+CompileFlags:
+  Add: [-include, kernel/sleeplock.h, -include, kernel/fs.h]

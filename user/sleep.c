@@ -8,7 +8,7 @@ main(int argc, char *argv[])
     fprintf(2, "Usage: sleep ms\n");
     exit(1);
   }
-  int ms = atoi(argv[1]);
-  pause(ms);
+  int ticks = atoi(argv[1]);
+  pause(ticks);
   exit(0);
 }

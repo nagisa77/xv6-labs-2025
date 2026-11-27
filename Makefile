@@ -406,3 +406,7 @@ check-qemu-version:
 		echo "ERROR: Need qemu version >= $(MIN_QEMU_VERSION)"; \
 		exit 1; \
 	fi
+
+# GCC 16 warns about the course's unused fsblocks counter in fsfull().
+# Keep this warning visible without blocking this test object's compilation.
+$U/usertests.o: CFLAGS += -Wno-error=unused-but-set-variable

@@ -3,6 +3,7 @@
 #include "kernel/fs.h"
 #include "kernel/fcntl.h"
 #include "kernel/stat.h"
+#include "kernel/param.h"
 
 char*
 fmtname(char *path)
@@ -15,7 +16,7 @@ fmtname(char *path)
 }
 
 
-void find(char *path, char *filename) {
+void find(char *path, char *filename, char **exec_argv) {
   int fd;
   struct dirent de;
   struct stat st;
@@ -56,7 +57,30 @@ void find(char *path, char *filename) {
     // printf("%s %d %d %d\n", fmtname(buf), st.type, st.ino, (int) st.size);
     // printf("buf: %s, fmtname: %s,filename: %s, \n", buf, fmtname(buf), filename); 
     if (strcmp(fmtname(buf), filename) == 0) {
-      printf("%s\n", buf);
+      // if exec_argv has command
+      if (exec_argv != 0 && exec_argv[0] != 0) {
+        // execute the command with the found file as an argument
+        int pid = fork();
+        if (pid == 0) {
+          // child process
+          // add the buf to the exec_argv
+          int i = 0;
+          while (exec_argv[i] != 0) {
+            i++;
+          }
+          exec_argv[i] = buf;
+          exec(exec_argv[0], exec_argv);
+          fprintf(2, "find: exec failed\n");
+          exit(1);
+        } else if (pid < 0) {
+          fprintf(2, "find: fork failed\n");
+          exit(1);
+        } else {
+          wait(0); // wait for the child process to finish
+        }
+      } else {
+        printf("%s\n", buf);
+      }
     }
 
     if (strcmp(fmtname(buf), ".") == 0 ||
@@ -65,7 +89,7 @@ void find(char *path, char *filename) {
     }
 
     if (st.type == T_DIR) {
-      find(buf, filename);
+      find(buf, filename, exec_argv);
     }
   }
 }
@@ -78,8 +102,18 @@ main(int argc, char *argv[])
     exit(1);
   }
 
+  char *exec_argv[MAXARG];
+  // if -exec, then read exec_argv
+  if (argc > 3 && strcmp(argv[3], "-exec") == 0) {
+    int i;
+    for (i = 4; i < argc; i++) {
+      exec_argv[i - 4] = argv[i];
+    }
+    exec_argv[i - 4] = 0; // null terminate
+  }
+
   char *path = argv[1];
   char *filename = argv[2];
-  find(path, filename);
+  find(path, filename, exec_argv);
   exit(0);
 }

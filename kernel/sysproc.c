@@ -115,6 +115,7 @@ sys_interpose(void)
   if(argstr(1, path, MAXPATH) < 0)
     return -1;
 
-  printf("sys_interpose(%d, %s)\n", mask, path);
+  // printf("sys_interpose(%d, %s)\n", mask, path);
+  myproc()->mask = mask;
   return 0;
 }

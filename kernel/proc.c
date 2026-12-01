@@ -124,6 +124,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->mask = 0; 
 
   // Allocate a trapframe page.
   if((p->trapframe = (struct trapframe *)kalloc()) == 0){
@@ -163,6 +164,7 @@ freeproc(struct proc *p)
   p->pagetable = 0;
   p->sz = 0;
   p->pid = 0;
+  p->mask = 0;
   p->parent = 0;
   p->name[0] = 0;
   p->chan = 0;
@@ -272,6 +274,7 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
+  np->mask = p->mask; 
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);

@@ -1,3 +1,5 @@
 {
-  "clangd.arguments": ["--background-index", "--header-insertion=never"]
+  "clangd.arguments": ["--background-index", "--header-insertion=never"],
+  "chat.disableAIFeatures": true,
+  "editor.inlineSuggest.enabled": false
 }

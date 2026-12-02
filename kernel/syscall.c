@@ -137,7 +137,13 @@ syscall(void)
   struct proc *p = myproc();
 
   num = p->trapframe->a7;
-  if (p->mask & 1 << num) {
+  if(num <= 0 || num >= NELEM(syscalls) || !syscalls[num]) {
+    printf("%d %s: unknown sys call %d\n", p->pid, p->name, num);
+    p->trapframe->a0 = -1;
+    return;
+  }
+
+  if ((uint)p->mask & (1U << num)) {
     if (syscalls[num] == sys_open || syscalls[num] == sys_exec) {
       char path[MAXPATH]; 
       if ((argstr(0, path, MAXPATH)) < 0) {

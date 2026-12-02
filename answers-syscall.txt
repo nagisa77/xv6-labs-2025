@@ -73,3 +73,9 @@ Recovery check:
 At archival time kernel/syscall.c is restored to
 "num = p->trapframe->a7;". Existing kernel/kernel.asm still contains the
 fault-injection build. Rebuild with make before the next QEMU run.
+
+Final verification (2026-12-02):
+The kernel was rebuilt and make grade passed all tests (45/45).
+time.txt records 3 hours, as reported by the user for the lab.
+The fault-injection assembly warning above describes the original
+2026-12-01 archival state; the verification used the restored kernel.

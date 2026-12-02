@@ -7,6 +7,7 @@ int
 main(int argc, char *argv[])
 {
   // Your code here.
-
-  exit(1);
+  char *data = sbrk(2 * 4096);
+  printf("%s\n", data + 32);
+  exit(0);
 }

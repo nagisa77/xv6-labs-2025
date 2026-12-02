@@ -111,11 +111,12 @@ sys_interpose(void)
 {
   int mask;
   char path[MAXPATH];
+  struct proc *p = myproc();
   argint(0, &mask);
   if(argstr(1, path, MAXPATH) < 0)
     return -1;
 
-  // printf("sys_interpose(%d, %s)\n", mask, path);
-  myproc()->mask = mask;
+  p->mask = mask;
+  strncpy(p->path, path, sizeof(path));
   return 0;
 }

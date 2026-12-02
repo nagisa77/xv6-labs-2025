@@ -138,7 +138,18 @@ syscall(void)
 
   num = p->trapframe->a7;
   if (p->mask & 1 << num) {
-    p->trapframe->a0 = -1; 
+    if (syscalls[num] == sys_open || syscalls[num] == sys_exec) {
+      char path[MAXPATH]; 
+      if ((argstr(0, path, MAXPATH)) < 0) {
+        p->trapframe->a0 = -1; 
+      } else if (strncmp(path, p->path, sizeof(path)) == 0) {
+        p->trapframe->a0 = syscalls[num]();
+      } else {
+        p->trapframe->a0 = -1; 
+      }
+    } else {
+      p->trapframe->a0 = -1; 
+    }
   } else if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
